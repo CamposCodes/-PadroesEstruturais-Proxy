@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padrão Proxy - Sistema de Pedidos de Bebidas</title>
+    <style>
+        :root {
+            --bg: #f6f8fa;
+            --surface: #ffffff;
+            --muted: #6a737d;
+            --border: #e1e4e8;
+            --accent: #0366d6;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #d73a49;
+            --shadow: 0 1px 2px rgba(27, 31, 35, 0.04), 0 8px 24px rgba(27, 31, 35, 0.08);
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: var(--bg);
+            color: #24292e;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0 0 24px 0;
+            color: #0b2d4a;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin: 0 0 14px 0;
+            color: #24292e;
+        }
+
+        h3 {
+            font-size: 1rem;
+            margin: 0 0 12px 0;
+            color: #24292e;
+        }
+
+        h4 {
+            font-size: 0.95rem;
+            margin: 0 0 8px 0;
+            color: #24292e;
+        }
+
+        p {
+            margin: 0 0 12px 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+        }
+
+        .header-description {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat {
+            padding: 12px;
+            background: #f6f8fa;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .section-title {
+            font-weight: 600;
+            color: #24292e;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        button:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(3, 102, 214, 0.2);
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: white;
+            border-color: transparent;
+        }
+
+        button.secondary {
+            background: var(--success);
+            color: white;
+            border-color: transparent;
+        }
+
+        button.warning {
+            background: var(--warning);
+            color: white;
+            border-color: transparent;
+        }
+
+        button.danger {
+            background: var(--danger);
+            color: white;
+            border-color: transparent;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .simulation-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .simulation-box h3 {
+            font-size: 0.95rem;
+            margin: 0 0 8px 0;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .simulation-box p {
+            font-size: 0.85rem;
+            margin: 0 0 6px 0;
+            color: #24292e;
+        }
+
+        .user-type {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin: 8px 0;
+        }
+
+        .user-type.gerente {
+            background: #e5f5e5;
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .user-type.funcionario {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid var(--warning);
+        }
+
+        .console-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .output-panel {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            flex: 1;
+            box-shadow: var(--shadow);
+        }
+
+        .output-line {
+            margin-bottom: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .success {
+            color: #4ec26f;
+        }
+
+        .error {
+            color: #f48771;
+        }
+
+        .warning {
+            color: #dcdcaa;
+        }
+
+        .info {
+            color: #9cdcfe;
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .concept {
+            padding: 14px;
+            background: #f6f8fa;
+            border-radius: 6px;
+            border-left: 3px solid var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .concept strong {
+            display: block;
+            color: #0b2d4a;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+
+        .concept p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #24292e;
+        }
+
+        .flow-diagram {
+            background: linear-gradient(180deg, #f8fafb, #ffffff);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 28px;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .flow-step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-number {
+            background: var(--accent);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 12px;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content strong {
+            display: block;
+            color: #0b2d4a;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        .step-content p {
+            margin: 0;
+            color: #24292e;
+            font-size: 0.85rem;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .benefit-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .benefit-icon {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .benefit-title {
+            font-weight: 600;
+            color: #0b2d4a;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .benefit-description {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .approach {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .approach-title {
+            font-weight: 700;
+            padding: 8px;
+            border-radius: 4px;
+            text-align: center;
+            color: white;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .approach.bad .approach-title {
+            background: var(--danger);
+        }
+
+        .approach.good .approach-title {
+            background: var(--success);
+        }
+
+        .code-block {
+            background: #f6f8fa;
+            border-left: 3px solid var(--border);
+            padding: 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            margin-bottom: 8px;
+            overflow-x: auto;
+            line-height: 1.4;
+        }
+
+        .approach.bad .code-block {
+            border-left-color: var(--danger);
+            background: #ffe5e5;
+            color: #6e1515;
+        }
+
+        .approach.good .code-block {
+            border-left-color: var(--success);
+            background: #e5f5e5;
+            color: #155e15;
+        }
+
+        .diagram {
+            background: linear-gradient(180deg, #f8fafb, #ffffff);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .diagram-box {
+            background: var(--surface);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 6px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .diagram-arrow {
+            text-align: center;
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin: 2px 0;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 24px 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--muted);
+        }
+
+        @media (max-width: 1000px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .benefits-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .concept-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 12px auto;
+            }
+
+            h1 {
+                font-size: 1.2rem;
+            }
+
+            .header {
+                padding: 16px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .concept-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .control-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>🎯 Padrão Proxy</h1>
+            <p class="header-description">Sistema de Pedidos de Bebidas com Controle de Acesso</p>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Cenários</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">2</div>
+                    <div class="stat-label">Tipos de Usuário</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">Passos no Fluxo</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">Vantagens</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO INTERATIVA -->
+        <div class="card">
+            <h2 style="border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px;">🎮 Simulador Interativo</h2>
+            
+            <div class="two-column">
+                <!-- ESQUERDA: CENÁRIOS -->
+                <div>
+                    <h3 style="color: var(--accent); margin-bottom: 12px;">📌 Cenários de Teste</h3>
+                    <div class="control-group" style="flex-direction: column; gap: 12px;">
+                        <div class="simulation-box">
+                            <h3>Gerente</h3>
+                            <p><strong>ID:</strong> 101 | <strong>Bebida:</strong> Café Expresso</p>
+                            <p><strong>Acesso:</strong> Detalhes + Preços Especiais</p>
+                            <span class="user-type gerente">✓ Autorizado</span>
+                            <button class="primary" onclick="simularGerente()" style="width: 100%; margin-top: 8px;">Simular Gerente</button>
+                        </div>
+
+                        <div class="simulation-box">
+                            <h3>Funcionário</h3>
+                            <p><strong>ID:</strong> 101 | <strong>Bebida:</strong> Café Expresso</p>
+                            <p><strong>Acesso:</strong> Apenas Detalhes</p>
+                            <span class="user-type funcionario">⚠ Limitado</span>
+                            <button class="secondary" onclick="simularFuncionario()" style="width: 100%; margin-top: 8px;">Simular Funcionário</button>
+                        </div>
+
+                        <div class="simulation-box">
+                            <h3>Teste de Segurança</h3>
+                            <p><strong>Tentativa:</strong> Acesso sem permissão</p>
+                            <p><strong>Resultado:</strong> Erro de acesso bloqueado</p>
+                            <span class="user-type funcionario">✗ Bloqueado</span>
+                            <button class="danger" onclick="simularSeguranca()" style="width: 100%; margin-top: 8px;">Teste de Acesso Negado</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DIREITA: CONSOLE -->
+                <div class="console-section">
+                    <h3 style="color: var(--accent); margin-bottom: 12px;">📊 Console de Execução</h3>
+                    <div class="output-panel" id="outputPanel">
+                        <div class="output-line info">➜ System ready. Click a button to simulate...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FLUXO DE EXECUÇÃO -->
+        <div class="card">
+            <h2 style="border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px;">📈 Fluxo de Execução do Proxy</h2>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <strong>Cliente solicita acesso</strong>
+                        <p>A aplicação chama o método através do proxy</p>
+                    </div>
+                </div>
+
+                <div class="flow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <strong>Proxy valida permissões</strong>
+                        <p>Verifica se o usuário é gerente para dados sensíveis</p>
+                    </div>
+                </div>
+
+                <div class="flow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <strong>Proxy cria objeto real (lazy loading)</strong>
+                        <p>Se não existe, PedidoBebida é instanciado sob demanda</p>
+                    </div>
+                </div>
+
+                <div class="flow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <strong>Proxy delega para objeto real</strong>
+                        <p>Chama o método no PedidoBebida original</p>
+                    </div>
+                </div>
+
+                <div class="flow-step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <strong>Resultado retornado ao cliente</strong>
+                        <p>Os dados solicitados são devolvidos com sucesso</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- O QUE É E CONTEXTO -->
+        <div class="two-column">
+            <div class="card">
+                <h2 style="border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px;">📖 O que é o Padrão Proxy?</h2>
+                <p>O Padrão Proxy fornece um substituto ou intermediário de outro objeto. O proxy controla o acesso ao objeto original, permitindo que você execute algo antes ou depois do acesso.</p>
+                
+                <p><strong>Definição Técnica:</strong></p>
+                <p>Um proxy é um objeto que atua como intermediário entre um cliente e um objeto de serviço real. O proxy implementa a mesma interface que o objeto real.</p>
+
+                <div class="diagram">
+                    <div class="diagram-box">Cliente</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-box">PedidoBebidaProxy</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-box">PedidoBebida (Real)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px;">🏪 Contexto do Sistema</h2>
+                <p><strong>Cenário:</strong> Sistema de gerenciamento de pedidos de bebidas em um estabelecimento.</p>
+                
+                <div class="concept-grid">
+                    <div class="concept">
+                        <strong>PedidoBebida</strong>
+                        <p>Objeto real que contém dados de pedidos</p>
+                    </div>
+                    <div class="concept">
+                        <strong>PedidoBebidaProxy</strong>
+                        <p>Intermediário que controla o acesso</p>
+                    </div>
+                    <div class="concept">
+                        <strong>Funcionario</strong>
+                        <p>Usuário do sistema (gerente ou não)</p>
+                    </div>
+                    <div class="concept">
+                        <strong>Acesso</strong>
+                        <p>Dados básicos ou preços especiais</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VANTAGENS -->
+        <div class="card">
+            <h2 style="border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px;">⭐ Vantagens do Padrão Proxy</h2>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">🔐</div>
+                    <div class="benefit-title">Controle de Acesso</div>
+                    <div class="benefit-description">Implementa autorização antes de acessar dados sensíveis como preços especiais</div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">⏱️</div>
+                    <div class="benefit-title">Lazy Loading</div>
+                    <div class="benefit-description">Objeto real criado sob demanda, economizando recursos do sistema</div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">📝</div>
+                    <div class="benefit-title">Auditoria</div>
+                    <div class="benefit-description">Facilita rastreamento de quem acessa quais dados e quando</div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">🛡️</div>
+                    <div class="benefit-title">Segurança</div>
+                    <div class="benefit-description">Valida requisições antes de executar operações sensíveis</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPARAÇÃO: COM VS SEM PROXY -->
+        <div class="card">
+            <h2 style="border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px;">⚖️ Comparação: Sem vs Com Proxy</h2>
+            <div class="comparison-grid">
+                <div class="approach bad">
+                    <div class="approach-title">❌ Sem Proxy (Inseguro)</div>
+                    <p><strong>Problema:</strong> Cliente acessa diretamente o objeto real</p>
+                    <div class="code-block">// Acesso direto - PERIGOSO!
+PedidoBebida pedido = new PedidoBebida(101);
+List&lt;Float&gt; precos = pedido.obterPrecosEspeciais(func);</div>
+                    <p style="color: #6e1515;"><strong>Risco:</strong> Qualquer pessoa poderia ver preços especiais sem validação!</p>
+                </div>
+
+                <div class="approach good">
+                    <div class="approach-title">✅ Com Proxy (Seguro)</div>
+                    <p><strong>Solução:</strong> Cliente acessa através do proxy que valida</p>
+                    <div class="code-block">// Acesso via Proxy - SEGURO!
+IPedidoBebida pedido = new PedidoBebidaProxy(101);
+List&lt;Float&gt; precos = pedido.obterPrecosEspeciais(func);</div>
+                    <p style="color: #155e15;"><strong>Benefício:</strong> Apenas gerentes autorizados conseguem acessar dados sensíveis</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- IMPLEMENTAÇÃO E PADRÕES RELACIONADOS -->
+        <div class="two-column">
+            <div class="card">
+                <h2 style="border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px;">💻 Implementação</h2>
+                
+                <p><strong>Interface Comum:</strong></p>
+                <div class="code-block">public interface IPedidoBebida {
+    List&lt;String&gt; obterDetalhesBasicos();
+    List&lt;Float&gt; obterPrecosEspeciais(Funcionario funcionario);
+}</div>
+
+                <p style="margin-top: 12px;"><strong>Proxy com Validação:</strong></p>
+                <div class="code-block">if (!funcionario.isGerente()) {
+    throw new IllegalArgumentException(
+        "Não autorizado!"
+    );
+}</div>
+
+                <p style="margin-top: 12px;"><strong>Lazy Loading no Proxy:</strong></p>
+                <div class="code-block">if (this.pedidoBebida == null) {
+    this.pedidoBebida = new PedidoBebida(pedidoId);
+}</div>
+            </div>
+
+            <div class="card">
+                <h2 style="border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px;">🔀 Padrões Relacionados</h2>
+                
+                <div class="concept-grid">
+                    <div class="concept">
+                        <strong>Decorator</strong>
+                        <p>Ambos usam intermediário, mas Decorator adiciona funcionalidades ao invés de controlar acesso</p>
+                    </div>
+                    <div class="concept">
+                        <strong>Adapter</strong>
+                        <p>Adapter converte interfaces. Proxy mantém a mesma interface do objeto original</p>
+                    </div>
+                    <div class="concept">
+                        <strong>Facade</strong>
+                        <p>Facade simplifica acesso a múltiplos objetos. Proxy controla um único objeto</p>
+                    </div>
+                    <div class="concept">
+                        <strong>Quando Usar</strong>
+                        <p>Controle de acesso, lazy loading, logging, auditoria ou operações remotas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RODAPÉ INVISÍVEL PARA ESPAÇO -->
+        <div style="height: 24px;"></div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        function addOutput(message, type = 'info') {
+            const panel = document.getElementById('outputPanel');
+            const line = document.createElement('div');
+            line.className = `output-line ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString('pt-BR');
+            line.textContent = `[${timestamp}] ${message}`;
+            
+            panel.appendChild(line);
+            panel.scrollTop = panel.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('outputPanel').innerHTML = '';
+        }
+
+        function simularGerente() {
+            clearOutput();
+            
+            addOutput('>>> Gerente iniciando acesso ao sistema...', 'info');
+            setTimeout(() => {
+                addOutput('✓ Autenticação bem-sucedida', 'success');
+            }, 300);
+            
+            setTimeout(() => {
+                addOutput('→ Criando instância de PedidoBebida via Proxy...', 'info');
+            }, 600);
+            
+            setTimeout(() => {
+                addOutput('✓ Instância criada com sucesso (lazy loading)', 'success');
+            }, 900);
+            
+            setTimeout(() => {
+                addOutput('→ Solicitando detalhes básicos...', 'info');
+            }, 1200);
+            
+            setTimeout(() => {
+                addOutput('✓ Detalhes básicos obtidos:', 'success');
+                addOutput('   • Bebida: Café Expresso', 'success');
+                addOutput('   • Tamanho: Grande', 'success');
+            }, 1500);
+            
+            setTimeout(() => {
+                addOutput('→ Validando permissão para preços especiais...', 'info');
+            }, 1800);
+            
+            setTimeout(() => {
+                addOutput('✓ Gerente autorizado! Acessando preços especiais...', 'success');
+            }, 2100);
+            
+            setTimeout(() => {
+                addOutput('✓ Preços especiais obtidos:', 'success');
+                addOutput('   • Preço base: R$ 8.50', 'success');
+                addOutput('   • Preço gerente: R$ 5.50', 'success');
+            }, 2400);
+            
+            setTimeout(() => {
+                addOutput('✓ Operação concluída com sucesso!', 'success');
+            }, 2700);
+        }
+
+        function simularFuncionario() {
+            clearOutput();
+            
+            addOutput('>>> Funcionário iniciando acesso ao sistema...', 'info');
+            setTimeout(() => {
+                addOutput('✓ Autenticação bem-sucedida', 'success');
+            }, 300);
+            
+            setTimeout(() => {
+                addOutput('→ Criando instância de PedidoBebida via Proxy...', 'info');
+            }, 600);
+            
+            setTimeout(() => {
+                addOutput('✓ Instância criada com sucesso (lazy loading)', 'success');
+            }, 900);
+            
+            setTimeout(() => {
+                addOutput('→ Solicitando detalhes básicos...', 'info');
+            }, 1200);
+            
+            setTimeout(() => {
+                addOutput('✓ Detalhes básicos obtidos:', 'success');
+                addOutput('   • Bebida: Café Expresso', 'success');
+                addOutput('   • Tamanho: Grande', 'success');
+            }, 1500);
+            
+            setTimeout(() => {
+                addOutput('→ Tentando acessar preços especiais...', 'warning');
+            }, 1800);
+            
+            setTimeout(() => {
+                addOutput('✗ Acesso negado: Funcionário não é gerente', 'warning');
+            }, 2100);
+            
+            setTimeout(() => {
+                addOutput('ℹ Apenas detalhes básicos estão disponíveis', 'info');
+            }, 2400);
+        }
+
+        function simularSeguranca() {
+            clearOutput();
+            
+            addOutput('>>> Tentativa de acesso não autorizado...', 'warning');
+            setTimeout(() => {
+                addOutput('✓ Autenticação bem-sucedida', 'success');
+            }, 300);
+            
+            setTimeout(() => {
+                addOutput('→ Criando instância de PedidoBebida via Proxy...', 'info');
+            }, 600);
+            
+            setTimeout(() => {
+                addOutput('✓ Instância criada com sucesso (lazy loading)', 'success');
+            }, 900);
+            
+            setTimeout(() => {
+                addOutput('→ TENTATIVA: Acessar preços especiais diretamente...', 'warning');
+            }, 1200);
+            
+            setTimeout(() => {
+                addOutput('⚠ VALIDAÇÃO DE SEGURANÇA ACIONADA', 'error');
+            }, 1500);
+            
+            setTimeout(() => {
+                addOutput('✗ ERRO: IllegalArgumentException', 'error');
+                addOutput('✗ Mensagem: Funcionário não autorizado a visualizar preços especiais', 'error');
+            }, 1800);
+            
+            setTimeout(() => {
+                addOutput('🔒 Acesso bloqueado pelo Proxy', 'error');
+            }, 2100);
+            
+            setTimeout(() => {
+                addOutput('ℹ O padrão Proxy protegeu dados sensíveis!', 'info');
+                addOutput('ℹ A tentativa foi registrada para auditoria', 'info');
+            }, 2400);
+        }
+
+        // Inicializar
+        window.addEventListener('load', () => {
+            addOutput('🚀 Sistema de Simulação Proxy iniciado', 'info');
+            addOutput('Selecione um cenário para começar...', 'info');
+        });
+    </script>
+</body>
+</html>
